@@ -1,0 +1,569 @@
+<!doctype html>
+<!-- Vị trí file: wp-content/gb-tools/generators/cong-cu-tao-dia-chi-gia-ngau-nhien.html -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Công cụ tạo địa chỉ giả ngẫu nhiên 7 quốc gia (Văn bản, JSON, CSV)</title>
+<meta name="description" content="Tạo địa chỉ đường phố hư cấu cho Hoa Kỳ, Anh, Canada, Úc, Đức, Pháp và Nhật Bản, kèm tên người, số điện thoại, tạo tối đa 50 địa chỉ và xuất Văn bản, JSON hoặc CSV.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-sans: Roboto, ui-sans-serif, system-ui, sans-serif;
+    --color-primary: #fdca1e; --color-primary-hover: #e8b008; --color-primary-soft: #fffbeb;
+    --color-primary-ink: #9c6406; --color-ink: #0f172a; --color-neutral: #e2e8f0;
+  }
+</style>
+</head>
+<body class="bg-white font-sans text-ink antialiased">
+<main class="mx-auto max-w-4xl p-4 sm:p-6 space-y-6">
+
+  <!-- 1. VÍ DỤ NHANH -->
+  <div class="rounded-2xl border border-dashed border-amber-300 bg-primary-soft/60 p-4 sm:p-5 space-y-3">
+    <div class="text-xs sm:text-sm font-bold text-primary-ink">
+      &#9733; Ví dụ nhanh — nhấp để điền trước:
+    </div>
+    <div class="flex flex-wrap items-center gap-2.5">
+      <button type="button" onclick="applyAddressPreset('us_5')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-primary-ink cursor-pointer shadow-2xs transition-colors">
+        <span class="font-mono text-[11px] opacity-80 mr-1">US</span> 5 địa chỉ Hoa Kỳ
+      </button>
+      <button type="button" onclick="applyAddressPreset('gb_contact')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-primary-ink cursor-pointer shadow-2xs transition-colors">
+        <span class="font-mono text-[11px] opacity-80 mr-1">GB</span> Anh + Tên &amp; Điện thoại
+      </button>
+      <button type="button" onclick="applyAddressPreset('de_10_json')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-primary-ink cursor-pointer shadow-2xs transition-colors">
+        <span class="font-mono text-[11px] opacity-80 mr-1">DE</span> 10 địa chỉ Đức (JSON)
+      </button>
+      <button type="button" onclick="applyAddressPreset('jp_full')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-primary-ink cursor-pointer shadow-2xs transition-colors">
+        <span class="font-mono text-[11px] opacity-80 mr-1">JP</span> Nhật Bản + Đầy đủ thông tin
+      </button>
+      <button type="button" onclick="applyAddressPreset('ca_20_csv')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-primary-ink cursor-pointer shadow-2xs transition-colors">
+        <span class="font-mono text-[11px] opacity-80 mr-1">CA</span> 20 địa chỉ Canada (CSV)
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. FORM TÙY CHỌN TẠO ĐỊA CHỈ -->
+  <div class="bg-white border border-neutral rounded-2xl p-6 shadow-xs space-y-5">
+
+    <!-- QUỐC GIA & XEM TRƯỚC ĐỊNH DẠNG -->
+    <div class="space-y-3">
+      <label for="countrySelect" class="block text-xs sm:text-sm font-bold text-ink">Quốc gia</label>
+      <select id="countrySelect" onchange="updateCountryPreview()" class="w-full rounded-xl border-2 border-primary bg-white px-3.5 py-3 text-sm font-semibold text-ink outline-none cursor-pointer">
+        <option value="US">Hoa Kỳ</option>
+        <option value="GB">Vương quốc Anh</option>
+        <option value="CA">Canada</option>
+        <option value="AU">Úc</option>
+        <option value="DE">Đức</option>
+        <option value="FR">Pháp</option>
+        <option value="JP" selected>Nhật Bản</option>
+      </select>
+
+      <div class="rounded-2xl border border-amber-200 bg-primary-soft/60 p-4 flex items-center gap-4">
+        <div id="previewCountryCode" class="font-mono text-xl sm:text-2xl font-bold text-primary-ink w-12 text-center shrink-0">
+          JP
+        </div>
+        <div id="previewFormatLines" class="text-xs sm:text-sm font-mono text-slate-700 leading-relaxed">
+          150-1234<br>Tokyo, Shibuya<br>3-15-8
+        </div>
+      </div>
+    </div>
+
+    <!-- SỐ LƯỢNG ĐỊA CHỈ -->
+    <div class="space-y-1.5">
+      <label for="addrCountSelect" class="block text-xs sm:text-sm font-bold text-ink">Số lượng địa chỉ</label>
+      <select id="addrCountSelect" class="w-full rounded-xl border border-neutral focus:border-primary bg-white px-3.5 py-3 text-sm font-semibold text-ink outline-none cursor-pointer">
+        <!-- Render JS 1..50 -->
+      </select>
+    </div>
+
+    <!-- TÙY CHỌN TÊN & SỐ ĐIỆN THOẠI -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <label class="rounded-2xl border border-neutral hover:border-primary bg-slate-50/60 p-4 flex items-start gap-3 cursor-pointer transition-colors">
+        <input type="checkbox" id="includeNameChk" checked class="w-4 h-4 mt-0.5 accent-[#fdca1e] rounded cursor-pointer shrink-0">
+        <div class="space-y-0.5">
+          <div class="text-xs sm:text-sm font-bold text-ink">Bao gồm tên người</div>
+          <div class="text-xs text-slate-500">Thêm một tên đầy đủ ngẫu nhiên vào mỗi địa chỉ</div>
+        </div>
+      </label>
+
+      <label class="rounded-2xl border border-neutral hover:border-primary bg-slate-50/60 p-4 flex items-start gap-3 cursor-pointer transition-colors">
+        <input type="checkbox" id="includePhoneChk" checked class="w-4 h-4 mt-0.5 accent-[#fdca1e] rounded cursor-pointer shrink-0">
+        <div class="space-y-0.5">
+          <div class="text-xs sm:text-sm font-bold text-ink">Bao gồm số điện thoại</div>
+          <div class="text-xs text-slate-500">Thêm số điện thoại theo định dạng của quốc gia</div>
+        </div>
+      </label>
+    </div>
+
+    <!-- ĐỊNH DẠNG ĐẦU RA -->
+    <div class="space-y-1.5">
+      <label for="outputFormatSelect" class="block text-xs sm:text-sm font-bold text-ink">Định dạng đầu ra</label>
+      <select id="outputFormatSelect" onchange="renderFormattedOutput()" class="w-full rounded-xl border border-neutral focus:border-primary bg-white px-3.5 py-3 text-sm font-semibold text-ink outline-none cursor-pointer">
+        <option value="text" selected>Văn bản thuần túy</option>
+        <option value="json">JSON</option>
+        <option value="csv">CSV</option>
+      </select>
+    </div>
+
+    <!-- NÚT TẠO ĐỊA CHỈ GIẢ -->
+    <button type="button" onclick="generateFakeAddresses()" class="w-full min-h-12 rounded-xl bg-primary hover:bg-primary-hover px-6 font-bold text-sm text-ink shadow-xs cursor-pointer transition-colors flex items-center justify-center gap-2">
+      <span>&#9881;</span>
+      <span>Tạo địa chỉ giả</span>
+    </button>
+
+  </div>
+
+  <!-- 3. DANH SÁCH THẺ ĐỊA CHỈ ĐÃ TẠO -->
+  <div id="addrResultsSection" class="bg-white border border-neutral rounded-2xl p-6 shadow-xs space-y-5">
+
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral pb-4">
+      <div class="flex items-center gap-2 text-base sm:text-xl font-bold text-ink">
+        <span id="resultCountryCodeBadge" class="font-mono text-primary-ink">JP</span>
+        <span id="resultSummaryHeading">Đã tạo 3 địa chỉ cho Nhật Bản</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="copyAllAddresses(this)" class="rounded-xl bg-primary hover:bg-primary-hover text-ink px-4 py-2 text-xs font-bold cursor-pointer transition-colors flex items-center gap-1.5">
+          <span>&#128209;</span>
+          <span>Sao chép tất cả</span>
+        </button>
+        <button type="button" onclick="downloadAddressesCsv()" class="rounded-xl border border-neutral bg-white hover:bg-primary-soft text-ink px-3.5 py-2 text-xs font-bold cursor-pointer transition-colors">
+          &darr; Tải CSV
+        </button>
+        <button type="button" onclick="downloadAddressesJson()" class="rounded-xl border border-neutral bg-white hover:bg-primary-soft text-ink px-3.5 py-2 text-xs font-bold cursor-pointer transition-colors">
+          &darr; Tải JSON
+        </button>
+      </div>
+    </div>
+
+    <div id="addressCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Render JS -->
+    </div>
+
+  </div>
+
+  <!-- 4. KẾT QUẢ ĐỊNH DẠNG HÀNG LOẠT (VĂN BẢN THUẦN TÚY / JSON / CSV) -->
+  <div class="bg-white border border-neutral rounded-2xl p-6 shadow-xs space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div id="formattedOutputTitle" class="font-bold text-base text-ink">
+        Kết quả văn bản thuần túy
+      </div>
+      <button type="button" onclick="copyFormattedOutput(this)" class="rounded-xl border border-amber-300 bg-primary-soft hover:bg-primary text-primary-ink hover:text-ink px-4 py-2 text-xs font-bold cursor-pointer transition-colors flex items-center gap-1.5">
+        <span>&#128209;</span>
+        <span id="copyFormattedBtnLabel">Sao chép TEXT</span>
+      </button>
+    </div>
+
+    <pre id="formattedOutputBox" class="rounded-2xl bg-slate-900 text-slate-100 p-4 sm:p-5 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto max-h-96"></pre>
+  </div>
+
+</main>
+
+<script>
+  const COUNTRY_DATASETS = {
+    US: {
+      code: 'US',
+      name: 'Hoa Kỳ',
+      previewLines: ['1234 Oak Ave', 'Springfield, IL 62704'],
+      firstNames: ['James', 'Emma', 'Liam', 'Olivia', 'Noah', 'Ava', 'Lucas', 'Sophia'],
+      lastNames: ['Smith', 'Johnson', 'Brown', 'Miller', 'Davis', 'Wilson', 'Anderson', 'Taylor'],
+      streets: ['Oak Ave', 'Maple St', 'Cedar Ln', 'Washington Blvd', 'Park Pl', 'Sunset Dr'],
+      cities: [
+        { city: 'Springfield', state: 'IL', zips: ['62701', '62704', '62711'] },
+        { city: 'Austin', state: 'TX', zips: ['78701', '78704', '78745'] },
+        { city: 'Denver', state: 'CO', zips: ['80202', '80203', '80211'] },
+        { city: 'Seattle', state: 'WA', zips: ['98101', '98109', '98121'] }
+      ],
+      makePhone: () => `(${randInt(201, 989)}) ${randInt(200, 999)}-${randInt(1000, 9999)}`,
+      makeStreet: () => `${randInt(100, 9999)} ${pickArr(COUNTRY_DATASETS.US.streets)}${Math.random() < 0.6 ? `, Apt ${randInt(1, 499)}` : ''}`,
+      buildLines: (d) => [`${d.streetLine}`, `${d.city}, ${d.region} ${d.postalCode}`]
+    },
+    GB: {
+      code: 'GB',
+      name: 'Vương quốc Anh',
+      previewLines: ['42 High Street', 'London, Greater London', 'SW1 4AB'],
+      firstNames: ['Oliver', 'Amelia', 'George', 'Isla', 'Harry', 'Poppy', 'Jack', 'Freya'],
+      lastNames: ['Davies', 'Evans', 'Roberts', 'Walker', 'Wright', 'Thompson', 'White', 'Hughes'],
+      streets: ['High Street', 'Station Road', 'Church Lane', 'Victoria Road', 'King Street', 'Queen’s Walk'],
+      cities: [
+        { city: 'London', state: 'Greater London', areas: ['SW1', 'EC1', 'W1', 'N1'] },
+        { city: 'Manchester', state: 'Greater Manchester', areas: ['M1', 'M2', 'M4'] },
+        { city: 'Bristol', state: 'City of Bristol', areas: ['BS1', 'BS8'] }
+      ],
+      makePhone: () => `0${randInt(1, 2)}${randInt(100, 999)} ${randInt(100000, 999999)}`,
+      makeStreet: () => `${randInt(1, 240)} ${pickArr(COUNTRY_DATASETS.GB.streets)}`,
+      buildLines: (d) => [`${d.streetLine}`, `${d.city}, ${d.region}`, `${d.postalCode}`]
+    },
+    CA: {
+      code: 'CA',
+      name: 'Canada',
+      previewLines: ['789 Maple St', 'Toronto, ON M5A 1A1'],
+      firstNames: ['Liam', 'Charlotte', 'Benjamin', 'Chloe', 'Ethan', 'Zoey', 'Logan', 'Hannah'],
+      lastNames: ['Tremblay', 'Gagnon', 'Roy', 'Cote', 'Bouchard', 'Gauthier', 'Morin', 'Lavoie'],
+      streets: ['Maple St', 'Queen St W', 'Yonge St', ' Granville St', 'Main St', 'King St E'],
+      cities: [
+        { city: 'Toronto', state: 'ON', fsa: 'M5A' },
+        { city: 'Vancouver', state: 'BC', fsa: 'V6B' },
+        { city: 'Montreal', state: 'QC', fsa: 'H2Y' },
+        { city: 'Calgary', state: 'AB', fsa: 'T2P' }
+      ],
+      makePhone: () => `${randInt(204, 905)}-${randInt(200, 999)}-${randInt(1000, 9999)}`,
+      makeStreet: () => `${randInt(10, 2999)} ${pickArr(COUNTRY_DATASETS.CA.streets).trim()}`,
+      buildLines: (d) => [`${d.streetLine}`, `${d.city}, ${d.region} ${d.postalCode}`]
+    },
+    AU: {
+      code: 'AU',
+      name: 'Úc',
+      previewLines: ['56 George Street', 'Sydney NSW 2000'],
+      firstNames: ['Jack', 'Olivia', 'Noah', 'Mia', 'Leo', 'Ruby', 'Oscar', 'Matilda'],
+      lastNames: ['Wilson', 'Anderson', 'Thomas', 'Harris', 'Martin', 'Lee', 'King', 'Clark'],
+      streets: ['George Street', 'Pitt Street', 'Collins Street', 'Bourke Street', 'Flinders Lane', 'King Street'],
+      cities: [
+        { city: 'Sydney', state: 'NSW', zips: ['2000', '2010', '2060'] },
+        { city: 'Melbourne', state: 'VIC', zips: ['3000', '3004', '3053'] },
+        { city: 'Brisbane', state: 'QLD', zips: ['4000', '4006', '4101'] }
+      ],
+      makePhone: () => `04${randInt(10, 99)} ${randInt(100, 999)} ${randInt(100, 999)}`,
+      makeStreet: () => `${randInt(1, 450)} ${pickArr(COUNTRY_DATASETS.AU.streets)}`,
+      buildLines: (d) => [`${d.streetLine}`, `${d.city} ${d.region} ${d.postalCode}`]
+    },
+    DE: {
+      code: 'DE',
+      name: 'Đức',
+      previewLines: ['Hauptstraße 15', '80123 München'],
+      firstNames: ['Leon', 'Mia', 'Lukas', 'Hannah', 'Finn', 'Emilia', 'Paul', 'Sophia'],
+      lastNames: ['Müller', 'Schmidt', 'Schneider', 'Fischer', 'Weber', 'Meyer', 'Wagner', 'Becker'],
+      streets: ['Hauptstraße', 'Bahnhofstraße', 'Gartenstraße', 'Schillerstraße', 'Berliner Platz', 'Ringstraße'],
+      cities: [
+        { city: 'München', state: 'Bayern', zips: ['80123', '80331', '80802'] },
+        { city: 'Berlin', state: 'Berlin', zips: ['10115', '10178', '10969'] },
+        { city: 'Hamburg', state: 'Hamburg', zips: ['20095', '20354', '22765'] }
+      ],
+      makePhone: () => `0${randInt(30, 89)} ${randInt(1000000, 9999999)}`,
+      makeStreet: () => `${pickArr(COUNTRY_DATASETS.DE.streets)} ${randInt(1, 180)}`,
+      buildLines: (d) => [`${d.streetLine}`, `${d.postalCode} ${d.city}`]
+    },
+    FR: {
+      code: 'FR',
+      name: 'Pháp',
+      previewLines: ['27 Rue de la Paix', '75012 Paris'],
+      firstNames: ['Lucas', 'Emma', 'Léo', 'Jade', 'Gabriel', 'Louise', 'Arthur', 'Alice'],
+      lastNames: ['Martin', 'Bernard', 'Thomas', 'Petit', 'Robert', 'Richard', 'Durand', 'Dubois'],
+      streets: ['Rue de la Paix', 'Avenue Victor Hugo', 'Boulevard Saint-Germain', 'Rue des Lilas', 'Avenue Jean Jaurès'],
+      cities: [
+        { city: 'Paris', state: 'Île-de-France', zips: ['75001', '75008', '75012'] },
+        { city: 'Lyon', state: 'Auvergne-Rhône-Alpes', zips: ['69001', '69003', '69006'] },
+        { city: 'Marseille', state: 'Provence-Alpes-Côte d’Azur', zips: ['13001', '13006', '13008'] }
+      ],
+      makePhone: () => `0${pickArr(['1', '2', '3', '4', '6', '7'])} ${randInt(10, 99)} ${randInt(10, 99)} ${randInt(10, 99)} ${randInt(10, 99)}`,
+      makeStreet: () => `${randInt(1, 195)} ${pickArr(COUNTRY_DATASETS.FR.streets)}`,
+      buildLines: (d) => [`${d.streetLine}`, `${d.postalCode} ${d.city}`]
+    },
+    JP: {
+      code: 'JP',
+      name: 'Nhật Bản',
+      previewLines: ['150-1234', 'Tokyo, Shibuya', '3-15-8'],
+      firstNames: ['Aoi Takahashi', 'Sora Yamamoto', 'Yuki Yamada', 'Haruto Sato', 'Hina Suzuki', 'Ren Tanaka', 'Mei Kobayashi', 'Kaito Watanabe'],
+      lastNames: [''],
+      streets: ['Shibuya', 'Shinjuku', 'Hakodate', 'Kasugai', 'Ichinomiya', 'Naka-ku'],
+      cities: [
+        { city: 'Tokyo', state: 'Shibuya' },
+        { city: 'Hokkaido', state: 'Hakodate' },
+        { city: 'Aichi', state: 'Kasugai' },
+        { city: 'Aichi', state: 'Ichinomiya' }
+      ],
+      makePhone: () => `0${randInt(3, 9)}0-${randInt(1000, 9999)}-${randInt(1000, 9999)}`.replace(/^0([369])0/, '0$1'),
+      makeStreet: () => `${randInt(1, 9)}-${randInt(1, 28)}-${randInt(1, 25)}`,
+      buildLines: (d) => [`${d.postalCode}`, `${d.city}, ${d.region}`, `${d.streetLine}`]
+    }
+  };
+
+  let generatedAddressList = [];
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function pickArr(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function randomLetter() {
+    const letters = 'ABCEGHJKLMNPRSTVWXYZ';
+    return letters[Math.floor(Math.random() * letters.length)];
+  }
+
+  function initCountOptions() {
+    const sel = document.getElementById('addrCountSelect');
+    let html = '';
+    for (let i = 1; i <= 50; i++) {
+      html += `<option value="${i}"${i === 3 ? ' selected' : ''}>${i}</option>`;
+    }
+    sel.innerHTML = html;
+  }
+
+  function updateCountryPreview() {
+    const code = document.getElementById('countrySelect').value;
+    const ds = COUNTRY_DATASETS[code] || COUNTRY_DATASETS.JP;
+    document.getElementById('previewCountryCode').textContent = ds.code;
+    document.getElementById('previewFormatLines').innerHTML = ds.previewLines.join('<br>');
+  }
+
+  function createPostalCode(code, cityObj) {
+    if (code === 'US') return pickArr(cityObj.zips);
+    if (code === 'GB') return `${pickArr(cityObj.areas)} ${randInt(1, 9)}${randomLetter()}${randomLetter()}`;
+    if (code === 'CA') return `${cityObj.fsa} ${randInt(1, 9)}${randomLetter()}${randInt(1, 9)}`;
+    if (code === 'AU') return pickArr(cityObj.zips);
+    if (code === 'DE' || code === 'FR') return pickArr(cityObj.zips);
+    if (code === 'JP') return `${String(randInt(10, 999)).padStart(3, '0')}-${String(randInt(1000, 9999))}`;
+    return '10000';
+  }
+
+  function createSingleFakeAddress(index, code, includeName, includePhone) {
+    const ds = COUNTRY_DATASETS[code] || COUNTRY_DATASETS.JP;
+    const cityObj = pickArr(ds.cities);
+    const postalCode = createPostalCode(code, cityObj);
+    const streetLine = ds.makeStreet();
+
+    let fullName = '';
+    if (includeName) {
+      if (code === 'JP') {
+        fullName = pickArr(ds.firstNames);
+      } else {
+        fullName = `${pickArr(ds.firstNames)} ${pickArr(ds.lastNames)}`;
+      }
+    }
+
+    const phone = includePhone ? ds.makePhone() : '';
+    const record = {
+      index,
+      countryCode: ds.code,
+      countryName: ds.name,
+      fullName,
+      streetLine,
+      city: cityObj.city,
+      region: cityObj.state,
+      postalCode,
+      phone
+    };
+    record.addressLines = ds.buildLines(record);
+    return record;
+  }
+
+  function generateFakeAddresses() {
+    const code = document.getElementById('countrySelect').value;
+    const count = Math.min(50, Math.max(1, parseInt(document.getElementById('addrCountSelect').value, 10) || 1));
+    const includeName = document.getElementById('includeNameChk').checked;
+    const includePhone = document.getElementById('includePhoneChk').checked;
+
+    const ds = COUNTRY_DATASETS[code] || COUNTRY_DATASETS.JP;
+    generatedAddressList = [];
+    for (let i = 0; i < count; i++) {
+      generatedAddressList.push(createSingleFakeAddress(i + 1, code, includeName, includePhone));
+    }
+
+    document.getElementById('resultCountryCodeBadge').textContent = ds.code;
+    document.getElementById('resultSummaryHeading').textContent = `Đã tạo ${count} địa chỉ cho ${ds.name}`;
+
+    renderAddressCards();
+    renderFormattedOutput();
+  }
+
+  function applyAddressPreset(preset) {
+    const countrySel = document.getElementById('countrySelect');
+    const countSel = document.getElementById('addrCountSelect');
+    const nameChk = document.getElementById('includeNameChk');
+    const phoneChk = document.getElementById('includePhoneChk');
+    const fmtSel = document.getElementById('outputFormatSelect');
+
+    if (preset === 'us_5') {
+      countrySel.value = 'US';
+      countSel.value = '5';
+      nameChk.checked = false;
+      phoneChk.checked = false;
+      fmtSel.value = 'text';
+    } else if (preset === 'gb_contact') {
+      countrySel.value = 'GB';
+      countSel.value = '3';
+      nameChk.checked = true;
+      phoneChk.checked = true;
+      fmtSel.value = 'text';
+    } else if (preset === 'de_10_json') {
+      countrySel.value = 'DE';
+      countSel.value = '10';
+      nameChk.checked = true;
+      phoneChk.checked = false;
+      fmtSel.value = 'json';
+    } else if (preset === 'jp_full') {
+      countrySel.value = 'JP';
+      countSel.value = '3';
+      nameChk.checked = true;
+      phoneChk.checked = true;
+      fmtSel.value = 'text';
+    } else if (preset === 'ca_20_csv') {
+      countrySel.value = 'CA';
+      countSel.value = '20';
+      nameChk.checked = true;
+      phoneChk.checked = true;
+      fmtSel.value = 'csv';
+    }
+
+    updateCountryPreview();
+    generateFakeAddresses();
+  }
+
+  function formatSingleCardPlain(item) {
+    const lines = [];
+    if (item.fullName) lines.push(item.fullName);
+    lines.push(...item.addressLines);
+    if (item.phone) lines.push(`Điện thoại: ${item.phone}`);
+    return lines.join('\n');
+  }
+
+  function renderAddressCards() {
+    document.getElementById('addressCardsGrid').innerHTML = generatedAddressList.map(item => {
+      const plainCopy = formatSingleCardPlain(item).replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$/g, '\\$');
+      return `
+        <div class="rounded-2xl border border-neutral bg-white shadow-2xs overflow-hidden flex flex-col justify-between">
+          <div class="bg-primary text-ink px-4 py-2.5 flex items-center justify-between">
+            <span class="rounded-lg bg-white/90 text-primary-ink font-mono font-bold text-xs px-2.5 py-0.5">
+              #${item.index}
+            </span>
+            <div class="flex items-center gap-2">
+              <span class="font-mono font-bold text-xs tracking-wider">${item.countryCode}</span>
+              <button type="button" onclick="copyAddrText(\`${plainCopy}\`, this)" class="rounded-lg bg-white/90 hover:bg-white text-ink px-2.5 py-1 text-xs font-bold cursor-pointer transition-colors" title="Sao chép địa chỉ">
+                &#128209;
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-5 space-y-2.5 flex-1">
+            ${item.fullName ? `<div class="font-bold text-sm sm:text-base text-ink border-b border-neutral pb-2">${escapeHtml(item.fullName)}</div>` : ''}
+            <div class="text-xs sm:text-sm text-slate-700 leading-relaxed space-y-0.5">
+              ${item.addressLines.map(l => `<div>${escapeHtml(l)}</div>`).join('')}
+            </div>
+            ${item.phone ? `
+              <div class="pt-2 border-t border-neutral/70 text-xs sm:text-sm font-mono font-semibold text-primary-ink flex items-center gap-1.5">
+                <span>&#9742;</span>
+                <span>${escapeHtml(item.phone)}</span>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function buildSerializedOutput(fmt) {
+    if (fmt === 'json') {
+      return JSON.stringify(generatedAddressList.map(it => ({
+        id: it.index,
+        country_code: it.countryCode,
+        country: it.countryName,
+        ...(it.fullName ? { name: it.fullName } : {}),
+        street: it.streetLine,
+        city: it.city,
+        region: it.region,
+        postal_code: it.postalCode,
+        ...(it.phone ? { phone: it.phone } : {}),
+        formatted_lines: it.addressLines
+      })), null, 2);
+    }
+
+    if (fmt === 'csv') {
+      const header = 'id,country_code,country,name,street,city,region,postal_code,phone';
+      const rows = generatedAddressList.map(it =>
+        `${it.index},"${it.countryCode}","${it.countryName}","${it.fullName || ''}","${it.streetLine}","${it.city}","${it.region}","${it.postalCode}","${it.phone || ''}"`
+      );
+      return [header, ...rows].join('\n');
+    }
+
+    // Văn bản thuần túy
+    return generatedAddressList.map(it => {
+      const block = [`--- Địa chỉ #${it.index} ---`];
+      if (it.fullName) block.push(it.fullName);
+      block.push(...it.addressLines);
+      if (it.phone) block.push(`Điện thoại: ${it.phone}`);
+      return block.join('\n');
+    }).join('\n\n');
+  }
+
+  function renderFormattedOutput() {
+    const fmt = document.getElementById('outputFormatSelect').value;
+    const titleEl = document.getElementById('formattedOutputTitle');
+    const btnLabelEl = document.getElementById('copyFormattedBtnLabel');
+
+    if (fmt === 'json') {
+      titleEl.textContent = 'Kết quả JSON';
+      btnLabelEl.textContent = 'Sao chép JSON';
+    } else if (fmt === 'csv') {
+      titleEl.textContent = 'Kết quả CSV';
+      btnLabelEl.textContent = 'Sao chép CSV';
+    } else {
+      titleEl.textContent = 'Kết quả văn bản thuần túy';
+      btnLabelEl.textContent = 'Sao chép TEXT';
+    }
+
+    document.getElementById('formattedOutputBox').textContent = buildSerializedOutput(fmt);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function copyAddrText(text, btnEl) {
+    if (!text) return;
+    navigator.clipboard?.writeText(text).catch(() => {});
+    if (btnEl) {
+      const oldHtml = btnEl.innerHTML;
+      btnEl.innerHTML = '&#10003;';
+      setTimeout(() => { btnEl.innerHTML = oldHtml; }, 1200);
+    }
+  }
+
+  function copyAllAddresses(btnEl) {
+    if (!generatedAddressList.length) return;
+    const allText = generatedAddressList.map(formatSingleCardPlain).join('\n\n');
+    copyAddrText(allText, btnEl);
+  }
+
+  function copyFormattedOutput(btnEl) {
+    const txt = document.getElementById('formattedOutputBox').textContent;
+    copyAddrText(txt, btnEl);
+  }
+
+  function triggerDownload(filename, mimeType, content) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function downloadAddressesCsv() {
+    if (!generatedAddressList.length) return;
+    triggerDownload('dia-chi-gia-thu-nghiem.csv', 'text/csv;charset=utf-8;', buildSerializedOutput('csv'));
+  }
+
+  function downloadAddressesJson() {
+    if (!generatedAddressList.length) return;
+    triggerDownload('dia-chi-gia-thu-nghiem.json', 'application/json;charset=utf-8;', buildSerializedOutput('json'));
+  }
+
+  // Khởi tạo mặc định giống ảnh mẫu (Nhật Bản, 3 địa chỉ, kèm tên & số điện thoại)
+  initCountOptions();
+  updateCountryPreview();
+  generateFakeAddresses();
+</script>
+</body>
+</html>
